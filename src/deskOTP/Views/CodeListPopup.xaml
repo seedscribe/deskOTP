@@ -1,0 +1,134 @@
+<Window x:Class="deskOTP.Views.CodeListPopup"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="deskOTP"
+        Width="380" SizeToContent="Height" MaxHeight="520"
+        WindowStyle="None" AllowsTransparency="False"
+        Background="{DynamicResource BackgroundBrush}"
+        ShowInTaskbar="False" Topmost="True"
+        ResizeMode="NoResize"
+        Deactivated="Window_Deactivated">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome GlassFrameThickness="0" CornerRadius="8"
+                      CaptionHeight="0" ResizeBorderThickness="0"/>
+    </WindowChrome.WindowChrome>
+
+    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8"
+            Background="{DynamicResource BackgroundBrush}">
+        <DockPanel>
+            <!-- Search bar + countdown -->
+            <DockPanel DockPanel.Dock="Top" Margin="10,10,10,0">
+                <TextBlock DockPanel.Dock="Right"
+                           Text="{Binding GlobalRemainingSeconds, StringFormat={}{0}s}"
+                           Foreground="{DynamicResource SubtextBrush}"
+                           FontSize="12" VerticalAlignment="Center"
+                           Margin="8,0,0,0" MinWidth="22"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Style="{StaticResource SearchBoxStyle}"/>
+            </DockPanel>
+            <ProgressBar DockPanel.Dock="Top"
+                         Maximum="{Binding GlobalPeriod}"
+                         Value="{Binding GlobalRemainingSeconds}"
+                         Height="3" Margin="10,4,10,4"
+                         Background="{DynamicResource SurfaceBrush}"
+                         Foreground="{DynamicResource AccentBrush}"
+                         BorderThickness="0"/>
+
+            <!-- Status bar -->
+            <Border DockPanel.Dock="Bottom" Background="{DynamicResource MantleBrush}" Padding="10,6"
+                    CornerRadius="0,0,8,8">
+                <TextBlock Text="{Binding StatusText}"
+                           Foreground="{DynamicResource SubtextBrush}" FontSize="11"/>
+            </Border>
+
+            <!-- Empty state -->
+            <TextBlock DockPanel.Dock="Top"
+                       Text="No entries loaded."
+                       Foreground="{DynamicResource SubtextBrush}" FontSize="13"
+                       HorizontalAlignment="Center"
+                       Margin="0,40,0,40"
+                       Visibility="{Binding HasEntries, Converter={StaticResource InverseBoolToVis}}"/>
+
+            <!-- OTP code list -->
+            <ListBox ItemsSource="{Binding FilteredEntries}"
+                     VirtualizingStackPanel.IsVirtualizing="True"
+                     VirtualizingStackPanel.VirtualizationMode="Recycling"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     BorderThickness="0" Background="Transparent"
+                     Visibility="{Binding HasEntries, Converter={StaticResource BoolToVis}}">
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0"/>
+                            <Setter Property="Template">
+                                <Setter.Value>
+                                    <ControlTemplate TargetType="ListBoxItem">
+                                        <ContentPresenter/>
+                                    </ControlTemplate>
+                                </Setter.Value>
+                            </Setter>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Button Command="{Binding DataContext.CopyCodeCommand,
+                                    RelativeSource={RelativeSource AncestorType=Window}}"
+                                    CommandParameter="{Binding}"
+                                    Style="{StaticResource OtpEntryButtonStyle}">
+                                <Grid Margin="10,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+
+                                    <!-- Icon: favicon or colored initial fallback -->
+                                    <Grid Grid.Column="0" Grid.Row="0" Grid.RowSpan="2"
+                                          Width="40" Height="40" Margin="0,0,12,0"
+                                          VerticalAlignment="Center">
+                                        <!-- Colored initial (always rendered, hidden when favicon loads) -->
+                                        <Ellipse Fill="{Binding DisplayName,
+                                                 Converter={StaticResource IssuerToColor}}"
+                                                 Visibility="{Binding HasFavicon,
+                                                 Converter={StaticResource InverseBoolToVis}}"/>
+                                        <TextBlock Text="{Binding DisplayName,
+                                                   Converter={StaticResource IssuerToInitial}}"
+                                                   Foreground="White" FontSize="18" FontWeight="SemiBold"
+                                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Visibility="{Binding HasFavicon,
+                                                   Converter={StaticResource InverseBoolToVis}}"/>
+                                        <!-- Favicon (shown when loaded) -->
+                                        <Ellipse Visibility="{Binding HasFavicon,
+                                                 Converter={StaticResource BoolToVis}}">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="{Binding Favicon}"
+                                                            Stretch="UniformToFill"/>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                    </Grid>
+
+                                    <!-- Issuer + Label -->
+                                    <TextBlock Grid.Row="0" Grid.Column="1"
+                                               Text="{Binding DisplayName}"
+                                               FontSize="12" Foreground="{DynamicResource Subtext1Brush}"
+                                               TextTrimming="CharacterEllipsis"/>
+
+                                    <!-- OTP Code -->
+                                    <TextBlock Grid.Row="1" Grid.Column="1"
+                                               Text="{Binding CurrentCode}"
+                                               FontSize="26" FontFamily="Consolas"
+                                               FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+
+                                </Grid>
+                            </Button>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+        </DockPanel>
+    </Border>
+</Window>

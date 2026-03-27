@@ -1,0 +1,44 @@
+## .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.exe
+*.pdb
+
+## IDE
+.vs/
+.vscode/
+*.sln.docstates
+
+## Publish output
+publish/
+
+## NuGet
+packages/
+
+## Review artifacts
+.full-review/
+.full-review-archive-*/
+
+## Claude Code
+.claude/
+
+## Secrets / certificates
+*.pfx
+*.p12
+*.pem
+*.key
+*.cer
+*.snk
+.env
+
+## Crash logs
+crash.log
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
